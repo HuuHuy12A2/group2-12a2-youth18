@@ -1,1 +1,11 @@
-[]
+[
+  {
+    "id": "e2a52213-9f08-48fa-848b-a8f018c762f1",
+    "name": "test",
+    "description": "test tạo subalbum",
+    "parentAlbumId": "12A2",
+    "status": "approved",
+    "createdAt": "2026-12-03T15:55:38.978Z",
+    "approvedAt": "2026-12-03T16:03:22.384Z"
+  }
+]
