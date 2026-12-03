@@ -3,9 +3,12 @@
 <head>
 	<meta charset="utf-8">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
+	<meta name="recaptcha-site-key" content="">
 	<title>Thanh xuân tuổi 18</title>
 	<meta name="description" content="Kỷ yếu trực tuyến 12A2 — nơi lưu giữ những khoảnh khắc, lời thương và ước mơ của tuổi học trò.">
 	<link rel="stylesheet" type="text/css" href="style.css">
+	<link rel="stylesheet" type="text/css" href="styles/guestbook.css">
+	<link rel="stylesheet" type="text/css" href="styles/subalbums.css">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" />
 	<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
 </head>
@@ -24,7 +27,7 @@
 				<div class="right-header">
 					<div class="hero-identity">
 						<div class="left-header">
-							<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/general/logo.png" alt="Biểu trưng lớp 12A2" class="logo">
+							<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/general/logo.png" alt="Biểu trưng lớp 12A2" class="logo" fetchpriority="high" decoding="async">
 						</div>
 						<div class="hero-class">
 							<p class="hero-class-name"><strong>12A2</strong><span>Niên khóa 2023–2026</span></p>
@@ -37,8 +40,10 @@
 					</div>
 					<div class="hero-bottom">
 						<a class="open-popup hero-action" href="#galleryPopup">Mở album ảnh và video</a>
-						<div class="quote-box">
-							<p class="quote-text"></p>
+						<div class="hero-memory">
+							<p class="hero-memory-label">Lời Thổ Lộ</p>
+							<blockquote>Cùng nhau suốt 3 năm cấp ba đã để lại trong bản thân mình nhiều kỉ niệm và cảm xúc đáng nhớ.</blockquote>
+							<cite>Hữu Huy</cite>
 						</div>
 					</div>
 				</div>
@@ -47,7 +52,7 @@
 		
 
 		<div class="naviLayout">
-			<button class="menu" type="button" aria-label="Mở menu" onclick="toggleMenu()">
+			<button class="menu" type="button" aria-label="Mở menu">
 				<svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
 				<svg class="icon icon-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
 			</button>
@@ -126,11 +131,14 @@
 			<aside class="sidebar">
 				<!-- sidebar-header -->
 				<div class="sidebar-header">
-					<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/general/introduce.jpg" alt="giới thiệu lớp">
+					<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/general/introduce.jpg" alt="giới thiệu lớp" loading="eager" fetchpriority="high" decoding="async">
 					<h2>12A2</h2>
 				</div>
 				<!-- main-sidebar -->
 				<div class="sidebar-main">
+					<div class="quote-box">
+						<p class="quote-text"></p>
+					</div>
 					<div class="info-card">
 						<h3>Thông tin lớp:</h3>
 						<p>Niên khóa: 2023-2026</p>
@@ -188,7 +196,7 @@
 			<!-- main -->
 			<section class="column1">
 				<article id="confs" class="content-card">
-					<p align="center">Lời Thổ Lộ</p>
+					<h2>Lời Thổ Lộ</h2>
 					<p class="content">
 						<b>Hữu Huy</b><br>
 						<i>Cùng nhau suốt 3 năm cấp ba đã để lại trong bản thân mình nhiều kỉ niệm và cảm xúc đáng nhớ. Mình cảm thấy hạnh phúc và trân trọng những gì đã trải qua. Xin lỗi mọi người vì những lúc hành xử không đúng. Xin lỗi em vì đã không đủ tự tin để thừanhận với em.</i><br><br>
@@ -236,25 +244,25 @@
 					<a href="#" class="toggle">xem thêm</a>
 				</article>
 				<article id="moments" class="content-card">
-					<p align="center">Khoảnh Khắc</p>
+					<h2>Khoảnh Khắc</h2>
 					<p class="content">
 						10A2<br>
-						<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/images assets/anh-gvcn-10a2-tapthe-20-10.jpg" alt="20/10 lớp 10a2">
+						<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/images assets/anh-gvcn-10a2-tapthe-20-10.jpg" alt="20/10 lớp 10a2" loading="lazy" decoding="async">
 						20/10/2023<br><br>
 						11A2<br>
-						<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/images assets/bongda-11a2-tapthe-anhh.jpg" alt="20/10 lớp 11a2">
+						<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/images assets/bongda-11a2-tapthe-anhh.jpg" alt="20/10 lớp 11a2" loading="lazy" decoding="async">
 						20/10/2024<br>
-						<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/images assets/anh-11a2-hoiitrai-tapthe-.jpg" alt="Hội trại 11a2">
+						<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/images assets/anh-11a2-hoiitrai-tapthe-.jpg" alt="Hội trại 11a2" loading="lazy" decoding="async">
 						26/3/2025<br>
-						<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/images assets/anh-tapthe-bongda-12a2.jpg" alt="Bóng Đá 11a2"><br>
+						<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/images assets/anh-tapthe-bongda-12a2.jpg" alt="Bóng Đá 11a2" loading="lazy" decoding="async"><br>
 						12A2<br>
-						<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/images assets/anh-12a2-20-10-taptheee.jpg" alt="cuộc thi 20/10 lớp 12a2">
+						<img src="https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/images assets/anh-12a2-20-10-taptheee.jpg" alt="cuộc thi 20/10 lớp 12a2" loading="lazy" decoding="async">
 						20/10/2025<br>
 					</p>
 					<a href="#" class="toggle">xem thêm</a>
 				</article>
 				<article id="gratitude" class="content-card">
-					<p align="center">Tri Ân</p>
+					<h2>Tri Ân</h2>
 					<p class="content">
 						<b>Hữu Huy</b><br>
 						<i>Cảm ơn thầy cô đã là người luôn kiên nhẫn và tạo cơ hội cho chúng em học tập dưới mái trường thân yêu.</i><br><br>
@@ -277,7 +285,7 @@
 					<a href="#" class="toggle">xem thêm</a>
 				</article>
 				<article id="dream" class="content-card">
-					<p align="center">Ước mơ</p>
+					<h2>Ước mơ</h2>
 					<p class="content">
 						<b>Hữu Huy</b><br>
 						<i>Tôi muốn làm siêu anh hùng giải cứu thế giới, còn cậu sẽ là thế giới của tôi.</i><br><br>
@@ -303,7 +311,7 @@
 					<a href="#" class="toggle">xem thêm</a>
 				</article>
 				<article id="wish" class="content-card">
-					<p align="center">Lời chúc</p>
+					<h2>Lời chúc</h2>
 					<p class="content">
 						<b>Hữu Huy</b><br>
 						<i>Hi vọng bản thân và mọi người luôn mạnh mẽ tiến về phía trước, đưa ra lựa chọn đúng đắn và tin tưởng vào bản thân.</i><br><br>
@@ -325,9 +333,30 @@
 			</section>
 		</main>
 
+        <section id="guestbook" class="guestbook-section">
+            <div class="section-header">
+                <h2>Sổ lưu bút</h2>
+                <p>Gửi một dòng ký ức để lưu lại thanh xuân cùng 12A2.</p>
+            </div>
+            <div class="guestbook-layout">
+                <form id="guestbookForm" class="guestbook-form" novalidate>
+                    <label for="guestbookName">Tên của bạn</label>
+                    <input id="guestbookName" name="name" type="text" maxlength="40" autocomplete="name" required>
+                    <label for="guestbookMessage">Lời nhắn</label>
+                    <textarea id="guestbookMessage" name="message" maxlength="300" rows="4" required></textarea>
+                    <button type="submit" id="guestbookSubmit">Gửi lời nhắn</button>
+                    <p class="recaptcha-note">Lời nhắn được kiểm tra chống spam bằng reCAPTCHA của Google.</p>
+                    <p id="guestbookStatus" class="guestbook-status" aria-live="polite"></p>
+                </form>
+                <div id="guestbookEntries" class="guestbook-entries" aria-live="polite">
+                    <p class="guestbook-loading">Đang mở sổ lưu bút…</p>
+                </div>
+            </div>
+        </section>
+
 		<section id="contributeSection" class="contribute-section">
             <div class="section-header">
-                <h1>Đóng góp ảnh và video</h1>
+                <h2>Đóng góp ảnh và video</h2>
                 <p>Chọn hoặc kéo thả ảnh, video vào khu vực bên dưới.</p>
             </div>
             <div class="upload-area" id="uploadArea">
@@ -344,6 +373,11 @@
             </div>
             <div class="file-list" id="fileList"></div>
             <div class="submit-area" id="submitArea">
+			    <div class="upload-subalbum-picker">
+			        <label for="uploadSubAlbumIds">Gửi vào album con (không bắt buộc)</label>
+			        <select id="uploadSubAlbumIds" multiple size="4" aria-label="Album con để gửi đóng góp"></select>
+			        <p>Giữ Ctrl/Command để chọn nhiều album. Mọi upload vẫn chờ admin duyệt.</p>
+			    </div>
 			    <button class="submit-button" id="submitButton" type="button">
 			        Gửi đóng góp
 			    </button>
@@ -398,6 +432,7 @@
 	    		<aside class="filter open">
 	      			<button class="toggle-filter" type="button" aria-expanded="true">Mục lục ký ức <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></button>
 	      			<span id="totalCount">Đang mở những trang đầu tiên…</span>
+					<button id="openSubAlbumMenu" class="subalbum-menu-trigger" type="button" aria-haspopup="dialog" aria-controls="subAlbumMenu">Album con</button>
 	      			<button class="close-btn" type="button" aria-label="Đóng album">
 	      				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
 	      			</button>
@@ -434,6 +469,80 @@
 	  		</div>
 		</div>
 
+		<div id="subAlbumMenu" class="subalbum-menu-overlay" hidden>
+			<section class="subalbum-menu-dialog" role="dialog" aria-modal="true" aria-labelledby="subAlbumMenuTitle">
+				<header class="subalbum-menu-header">
+					<div>
+						<h2 id="subAlbumMenuTitle">Album con</h2>
+						<p>Chọn một album để xem hoặc bắt đầu tạo album mới.</p>
+					</div>
+					<button id="closeSubAlbumMenu" type="button" aria-label="Đóng">×</button>
+				</header>
+				<div class="subalbum-menu-options" role="group" aria-label="Thao tác album con">
+					<button id="subAlbumViewTab" type="button" aria-controls="subAlbumViewPanel" aria-pressed="true" class="active">Xem album con</button>
+					<button id="subAlbumCreateTab" type="button" aria-controls="subAlbumCreatePanel" aria-pressed="false">Tạo album mới</button>
+				</div>
+				<div id="subAlbumViewPanel" class="subalbum-menu-panel" role="region" aria-labelledby="subAlbumViewTab">
+					<label for="subAlbumBrowseSelect">Chọn album</label>
+					<select id="subAlbumBrowseSelect">
+						<option value="">Album gốc 12A2</option>
+					</select>
+					<div id="subAlbumFilterTags" class="subalbum-filter-tags" aria-label="Lọc album con"></div>
+					<div class="subalbum-menu-actions">
+						<button id="viewSelectedSubAlbum" type="button">Mở album đã chọn</button>
+						<button id="uploadToSelectedSubAlbum" type="button" disabled>Tải ảnh/video vào album này</button>
+					</div>
+				</div>
+				<div id="subAlbumCreatePanel" class="subalbum-menu-panel" role="region" aria-labelledby="subAlbumCreateTab" hidden>
+					<div class="subalbum-tools">
+						<div class="subalbum-tools-body">
+							<label for="subAlbumName">Tên album con</label>
+							<input id="subAlbumName" type="text" maxlength="80" placeholder="Ví dụ: Hội trại 12A2">
+							<label for="subAlbumDescription">Mô tả ngắn</label>
+							<textarea id="subAlbumDescription" rows="2" maxlength="300" placeholder="Không bắt buộc"></textarea>
+							<div class="subalbum-source-actions">
+								<button id="selectSubAlbumSources" type="button">Chọn media có sẵn</button>
+								<button id="uploadSubAlbumMedia" type="button">Tải ảnh/video mới</button>
+							</div>
+							<p class="subalbum-upload-note">Album mới cần được admin duyệt trước. Ảnh/video tải lên lúc này sẽ vào album gốc để chờ duyệt; sau khi album con được duyệt, bạn có thể liên kết media vào đó.</p>
+							<button id="createSubAlbum" class="subalbum-create-button" type="button">Gửi yêu cầu tạo album</button>
+							<p id="subAlbumStatus" class="subalbum-status" aria-live="polite"></p>
+						</div>
+					</div>
+				</div>
+			</section>
+		</div>
+
+		<div id="subAlbumSourcePicker" class="subalbum-source-picker" hidden>
+			<div class="subalbum-source-dialog" role="dialog" aria-modal="true" aria-labelledby="subAlbumPickerTitle">
+				<div class="subalbum-picker-header">
+					<div>
+						<p class="subalbum-picker-kicker">Album con</p>
+						<h2 id="subAlbumPickerTitle">Chọn media từ album gốc</h2>
+					</div>
+					<button id="closeSubAlbumPicker" type="button" aria-label="Đóng">×</button>
+				</div>
+				<p class="subalbum-picker-copy">Chọn media có sẵn để tạo liên kết chung trong album con. File gốc không bị sao chép hoặc tải lại.</p>
+				<label for="subAlbumTarget">Liên kết vào album</label>
+				<select id="subAlbumTarget">
+					<option value="">Album mới (đặt tên trong mục Tạo album mới)</option>
+				</select>
+				<div class="subalbum-picker-filter">
+					<span>Chỉ hiện media khớp tất cả thẻ</span>
+					<div id="subAlbumPickerFilterTags" class="subalbum-picker-filter-tags"></div>
+				</div>
+				<div class="subalbum-picker-toolbar">
+					<span id="subAlbumSelectedCount">0 media đã chọn</span>
+					<button id="clearSubAlbumSources" type="button">Bỏ chọn</button>
+				</div>
+				<div id="subAlbumSourceGrid" class="subalbum-source-grid"></div>
+				<div class="subalbum-picker-actions">
+					<button id="cancelSubAlbumSources" type="button" class="secondary">Hủy</button>
+					<button id="confirmSubAlbumSources" type="button">Gửi duyệt liên kết</button>
+				</div>
+			</div>
+		</div>
+
 		<!-- FULLSCREEN VIEWER -->
 		<div class="viewer">
 		  	<button class="prev" type="button" aria-label="Ảnh trước">
@@ -448,7 +557,7 @@
 		  	</button>
 		</div>
 		
-		<button id="homeBtn" type="button" aria-label="Lên đầu trang" onclick="scrollToTop()">
+		<button id="homeBtn" type="button" aria-label="Lên đầu trang">
 			<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 19V5m-6 6 6-6 6 6"/></svg>
 		</button>
 		<footer>
@@ -504,7 +613,7 @@
 	</div>
 
 <script src="tag-engine.js"></script>
-<script src="script.js"></script>
+<script type="module" src="modules/index.js"></script>
 <script src="setting.js"></script>
 </body>
 

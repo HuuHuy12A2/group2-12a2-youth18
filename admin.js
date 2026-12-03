@@ -42,6 +42,14 @@ const confirmOk = document.getElementById("confirmOk");
 const progressWrapper = document.getElementById("progressWrapper");
 const progressText = document.getElementById("progressText");
 const progressBarFill = document.getElementById("progressBarFill");
+const overviewPending = document.getElementById("overviewPending");
+const overviewMedia = document.getElementById("overviewMedia");
+const overviewGuestbook = document.getElementById("overviewGuestbook");
+const overviewTopTag = document.getElementById("overviewTopTag");
+const submissionChart = document.getElementById("submissionChart");
+const topTags = document.getElementById("topTags");
+const guestbookAdminList = document.getElementById("guestbookAdminList");
+const refreshGuestbookAdmin = document.getElementById("refreshGuestbookAdmin");
 
 // EVENT LISTENERS
 loginForm.addEventListener("submit", handleLogin);
@@ -59,6 +67,7 @@ document.addEventListener("keydown", event => {
         resolveConfirm(false);
     }
 });
+refreshGuestbookAdmin.addEventListener("click", loadGuestbookForAdmin);
 
 /* ================= HỆ THỐNG THÔNG BÁO & XÁC NHẬN MỚI ================= */
 
@@ -136,6 +145,7 @@ async function handleLogin(event) {
         await loadSubmissions();  
         loginSection.classList.add("hidden");  
         adminSection.classList.remove("hidden");  
+        window.dispatchEvent(new CustomEvent("admin-auth-ready"));
     } catch (error) {  
         adminPasswordValue = "";  
         loginMessage.textContent = error.message;  
@@ -164,6 +174,9 @@ async function loadSubmissions() {
     
     submissions = Array.isArray(data.submissions) ? data.submissions : [];  
     renderSubmissionList();  
+    renderAdminOverview();
+    await loadGuestbookForAdmin();
+    await loadMediaOverview();
 
     if (selectedSubmissionId) {  
         const selected = submissions.find(item => item.id === selectedSubmissionId);  
@@ -376,6 +389,174 @@ function applySuggestedTag(keyword, tag) {
     }
 }
 
+function renderAdminOverview() {
+    overviewPending.textContent = String(submissions.length);
+
+    const tagCounts = new Map();
+    submissions.forEach(submission => {
+        const effective = getEffectiveData(submission);
+        (Array.isArray(effective.tags) ? effective.tags : []).forEach(tag => {
+            const key = normalizeTag(tag);
+            if (!key) return;
+            tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+        });
+    });
+
+    const sortedTags = [...tagCounts.entries()].sort((a, b) => b[1] - a[1]);
+    const topTag = sortedTags[0];
+    overviewTopTag.textContent = topTag ? `${topTag[0]} · ${topTag[1]}` : "—";
+
+    topTags.innerHTML = "";
+    if (sortedTags.length === 0) {
+        topTags.innerHTML = "<p>Chưa có dữ liệu tag.</p>";
+    } else {
+        const maxCount = sortedTags[0][1];
+        sortedTags.slice(0, 8).forEach(([tag, count]) => {
+            const row = document.createElement("div");
+            row.className = "top-tag-row";
+            const name = document.createElement("span");
+            name.textContent = tag;
+            const bar = document.createElement("div");
+            bar.className = "top-tag-bar";
+            const fill = document.createElement("span");
+            fill.style.width = `${Math.max(8, Math.round((count / maxCount) * 100))}%`;
+            bar.appendChild(fill);
+            const value = document.createElement("strong");
+            value.textContent = String(count);
+            row.append(name, bar, value);
+            topTags.appendChild(row);
+        });
+    }
+
+    drawSubmissionChart();
+}
+
+function drawSubmissionChart() {
+    const canvas = submissionChart;
+    const context = canvas.getContext("2d");
+    if (!context) return;
+
+    const rect = canvas.getBoundingClientRect();
+    const scale = window.devicePixelRatio || 1;
+    canvas.width = Math.max(1, Math.round(rect.width * scale));
+    canvas.height = Math.max(1, Math.round(rect.height * scale));
+    context.setTransform(scale, 0, 0, scale, 0, 0);
+
+    const width = rect.width;
+    const height = rect.height;
+    context.clearRect(0, 0, width, height);
+    context.font = "12px Trebuchet MS";
+    context.textAlign = "center";
+    context.textBaseline = "middle";
+
+    const counts = [];
+    for (let day = 6; day >= 0; day--) {
+        const date = new Date();
+        date.setHours(0, 0, 0, 0);
+        date.setDate(date.getDate() - day);
+        const next = new Date(date);
+        next.setDate(next.getDate() + 1);
+        const count = submissions.filter(submission => {
+            const created = new Date(submission.createdAt);
+            return created >= date && created < next;
+        }).length;
+        counts.push({ label: date.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit" }), count });
+    }
+
+    const padding = 26;
+    const chartHeight = height - 44;
+    const maxCount = Math.max(1, ...counts.map(item => item.count));
+    const slot = (width - padding * 2) / counts.length;
+    context.strokeStyle = "rgba(57,78,76,.18)";
+    context.beginPath();
+    context.moveTo(padding, height - 24);
+    context.lineTo(width - padding, height - 24);
+    context.stroke();
+
+    counts.forEach((item, index) => {
+        const barWidth = Math.min(54, slot * 0.58);
+        const barHeight = (item.count / maxCount) * chartHeight;
+        const x = padding + slot * index + slot / 2 - barWidth / 2;
+        const y = height - 24 - barHeight;
+        context.fillStyle = item.count ? "#b87932" : "#d8cfba";
+        context.fillRect(x, y, barWidth, barHeight);
+        context.fillStyle = "#667775";
+        context.fillText(item.label, x + barWidth / 2, height - 10);
+    });
+}
+
+async function loadMediaOverview() {
+    try {
+        const response = await fetch("data/media.json");
+        if (!response.ok) throw new Error("Không thể đọc thư viện media.");
+        const media = await response.json();
+        overviewMedia.textContent = Array.isArray(media) ? String(media.length) : "0";
+    } catch (error) {
+        overviewMedia.textContent = "—";
+        showToast(error.message, "error");
+    }
+}
+
+async function loadGuestbookForAdmin() {
+    guestbookAdminList.innerHTML = "<p>Đang tải sổ lưu bút…</p>";
+    try {
+        const response = await fetch(`${WORKER_URL}/guestbook`);
+        const data = await response.json();
+        if (!response.ok) throw new Error(data.error || "Không thể tải sổ lưu bút.");
+        const entries = Array.isArray(data.entries) ? data.entries : [];
+        overviewGuestbook.textContent = String(entries.length);
+        guestbookAdminList.innerHTML = "";
+
+        if (entries.length === 0) {
+            guestbookAdminList.innerHTML = "<p>Chưa có lời lưu bút.</p>";
+            return;
+        }
+
+        entries.forEach(entry => {
+            const item = document.createElement("div");
+            item.className = "guestbook-admin-item";
+            const person = document.createElement("strong");
+            person.textContent = entry.name;
+            const message = document.createElement("p");
+            message.textContent = entry.message;
+            const time = document.createElement("time");
+            const date = new Date(entry.createdAt);
+            time.textContent = Number.isNaN(date.getTime()) ? "" : date.toLocaleString("vi-VN");
+            const remove = document.createElement("button");
+            remove.type = "button";
+            remove.className = "guestbook-delete";
+            remove.textContent = "Xóa";
+            remove.addEventListener("click", () => deleteGuestbookEntry(entry.id, entry.name));
+            item.append(person, message, time, remove);
+            guestbookAdminList.appendChild(item);
+        });
+    } catch (error) {
+        guestbookAdminList.innerHTML = `<p>${error.message}</p>`;
+        showToast(error.message, "error");
+    }
+}
+
+async function deleteGuestbookEntry(id, name) {
+    const confirmed = await showConfirm(`Xóa lời lưu bút của "${name}"?`);
+    if (!confirmed) return;
+    try {
+        const response = await fetch(`${WORKER_URL}/guestbook`, {
+            method: "DELETE",
+            headers: {
+                "Authorization": `Bearer ${adminPasswordValue}`,
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify({ id })
+        });
+        const data = await parseResponse(response);
+        if (!response.ok) throw new Error(data.error || "Không thể xóa lời lưu bút.");
+        showToast(data.message || "Đã xóa lời lưu bút.", "success");
+        await loadGuestbookForAdmin();
+    } catch (error) {
+        showToast(error.message, "error");
+    }
+}
+
 /* ================= ACTIONS (REJECT, APPROVE, APPROVE ALL) ================= */
 
 async function handleReject() {
@@ -404,6 +585,8 @@ async function handleReject() {
             clearReview();
         } 
         showToast(data.message || "Đã từ chối và xóa file tạm.", "success");  
+        if (data.activityWarning) showToast(data.activityWarning, "info");
+        window.dispatchEvent(new Event("admin-activity-refresh"));
     } catch (error) {  
         showToast(error.message, "error");  
     } finally {  
@@ -426,10 +609,15 @@ async function handleApprove() {
 
     setReviewButtonsDisabled(true);  
     try {  
-        const response = await fetch(`${WORKER_URL}/approve`, {  
+        const response = await fetch(`${WORKER_URL}/approve`, {
             method: "POST",  
             headers: { "Authorization": `Bearer ${adminPasswordValue}`, "Content-Type": "application/json" },  
-            body: JSON.stringify({ id: submission.id, name: data.name, tags: data.tags })  
+            body: JSON.stringify({
+                id: submission.id,
+                name: data.name,
+                tags: data.tags,
+                subAlbumIds: Array.isArray(submission.subAlbumIds) ? submission.subAlbumIds : []
+            })
         });  
         const dataRes = await parseResponse(response);  
         if (!response.ok) throw new Error(dataRes.error || "Không thể duyệt bài gửi.");  
@@ -443,6 +631,8 @@ async function handleApprove() {
             clearReview();
         }
         showToast(dataRes.message || "Đã duyệt thành công.", "success");  
+        if (dataRes.activityWarning) showToast(dataRes.activityWarning, "info");
+        window.dispatchEvent(new Event("admin-activity-refresh"));
     } catch (error) {  
         showToast(error.message, "error");  
     } finally {  
@@ -463,6 +653,7 @@ async function handleApproveAll() {
     progressWrapper.classList.remove("hidden");
     
     let successCount = 0;
+    let activityWarning = "";
     const total = submissions.length;
 
     for (let i = 0; i < total; i++) {
@@ -484,12 +675,17 @@ async function handleApproveAll() {
             const response = await fetch(`${WORKER_URL}/approve`, {
                 method: "POST",
                 headers: { "Authorization": `Bearer ${adminPasswordValue}`, "Content-Type": "application/json" },
-                body: JSON.stringify({ id: sub.id, name: data.name, tags: data.tags })
+                body: JSON.stringify({
+                    id: sub.id,
+                    name: data.name,
+                    tags: data.tags,
+                    subAlbumIds: Array.isArray(sub.subAlbumIds) ? sub.subAlbumIds : []
+                })
             });
             
             const resData = await parseResponse(response);
             if (!response.ok) throw new Error(resData.error || "Lỗi API");
-            
+            activityWarning = activityWarning || resData.activityWarning || "";
             successCount++;
         } catch (error) {
             showToast(`Lỗi duyệt "${data.name}": ${error.message}`, "error");
@@ -510,6 +706,8 @@ async function handleApproveAll() {
     await loadSubmissions();
     clearReview();
     showToast(`Hoàn tất! Đã duyệt thành công ${successCount}/${total} bài.`, "success");
+    if (activityWarning) showToast(activityWarning, "info");
+    window.dispatchEvent(new Event("admin-activity-refresh"));
     setReviewButtonsDisabled(false);
 }
 

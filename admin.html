@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Admin - Duyệt đóng góp</title>
     <link rel="stylesheet" href="admin.css">
+    <link rel="stylesheet" href="styles/admin-dashboard.css">
 </head>
 <body>
     <main class="admin-container">
@@ -53,6 +54,68 @@
                     Đăng xuất
                 </button>
             </header>
+
+            <section class="admin-overview" aria-label="Tổng quan">
+                <article class="admin-stat">
+                    <span>Bài chờ duyệt</span>
+                    <strong id="overviewPending">0</strong>
+                </article>
+                <article class="admin-stat">
+                    <span>Media trong thư viện</span>
+                    <strong id="overviewMedia">0</strong>
+                </article>
+                <article class="admin-stat">
+                    <span>Lời lưu bút</span>
+                    <strong id="overviewGuestbook">0</strong>
+                </article>
+                <article class="admin-stat">
+                    <span>Thẻ phổ biến</span>
+                    <strong id="overviewTopTag">—</strong>
+                </article>
+            </section>
+
+            <section class="admin-insights">
+                <article class="admin-chart-card">
+                    <h2>Bài chờ theo thời gian</h2>
+                    <canvas id="submissionChart" width="700" height="220" aria-label="Biểu đồ bài chờ duyệt"></canvas>
+                </article>
+                <article class="admin-tags-card">
+                    <h2>Tag phổ biến</h2>
+                    <div id="topTags" class="top-tags"></div>
+                </article>
+            </section>
+
+            <section class="guestbook-admin">
+                <div class="guestbook-admin-header">
+                    <h2>Sổ lưu bút</h2>
+                    <button id="refreshGuestbookAdmin" type="button" class="secondary-button">Tải lại</button>
+                </div>
+                <div id="guestbookAdminList" class="guestbook-admin-list"></div>
+            </section>
+
+            <section class="subalbum-admin">
+                <div class="subalbum-admin-header">
+                    <h2>Yêu cầu album con</h2>
+                    <button id="refreshSubAlbumsAdmin" type="button" class="secondary-button">Tải lại</button>
+                </div>
+                <div id="subAlbumRequestList" class="subalbum-admin-list"></div>
+            </section>
+
+            <section class="admin-data-section">
+                <div class="admin-data-header">
+                    <h2>Album con đã duyệt</h2>
+                    <button id="refreshApprovedSubAlbums" type="button" class="secondary-button">Tải lại</button>
+                </div>
+                <div id="approvedSubAlbumList" class="admin-data-list" aria-live="polite"></div>
+            </section>
+
+            <section class="admin-data-section">
+                <div class="admin-data-header">
+                    <h2>Hoạt động gần đây</h2>
+                    <button id="refreshAdminActivity" type="button" class="secondary-button">Tải lại</button>
+                </div>
+                <div id="adminActivityList" class="admin-data-list" aria-live="polite"></div>
+            </section>
 
             <div class="admin-layout">
                 <aside class="submission-list">
@@ -131,5 +194,6 @@
 
     <script src="tag-engine.js"></script>
     <script src="admin.js"></script>
+    <script type="module" src="modules/admin/index.js"></script>
 </body>
 </html>

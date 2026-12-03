@@ -263,3 +263,5 @@ const TagEngine = (() => {
         normalize
     };
 })();
+
+window.TagEngine = TagEngine;
