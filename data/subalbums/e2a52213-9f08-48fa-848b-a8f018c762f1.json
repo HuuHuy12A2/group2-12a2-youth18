@@ -1,0 +1,12 @@
+{
+  "id": "e2a52213-9f08-48fa-848b-a8f018c762f1",
+  "name": "test",
+  "description": "test tạo subalbum",
+  "parentAlbumId": "12A2",
+  "sourceUrls": [
+    "https://cdn.jsdelivr.net/gh/HuuHuy12A2/images@main/images assets/anh-nu-tapthe-20-10-12a2.jpg"
+  ],
+  "status": "approved",
+  "createdAt": "2026-12-03T15:55:38.978Z",
+  "approvedAt": "2026-12-03T16:03:22.384Z"
+}
