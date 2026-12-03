@@ -1,0 +1,195 @@
+.admin-overview {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+    width: min(1600px, calc(100% - 40px));
+    margin: 24px auto 0;
+}
+
+.admin-stat {
+    min-height: 108px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    background: rgba(255, 249, 233, 0.76);
+}
+
+.admin-stat span { display: block; color: var(--ink-soft); font-size: 0.78rem; }
+.admin-stat strong {
+    display: block;
+    margin-top: 10px;
+    overflow: hidden;
+    color: #29484d;
+    font-family: Georgia, serif;
+    font-size: clamp(1.5rem, 3vw, 2.3rem);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.admin-insights {
+    display: grid;
+    grid-template-columns: minmax(0, 1.6fr) minmax(220px, 0.7fr);
+    gap: 12px;
+    width: min(1600px, calc(100% - 40px));
+    margin: 12px auto 24px;
+}
+
+.admin-chart-card,
+.admin-tags-card,
+.guestbook-admin {
+    border: 1px solid var(--line);
+    background: rgba(255, 249, 233, 0.76);
+}
+
+.admin-chart-card,
+.admin-tags-card { padding: 18px; }
+
+.guestbook-admin {
+    width: min(1600px, calc(100% - 40px));
+    margin: 0 auto 24px;
+    padding: 18px;
+}
+
+.guestbook-admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.guestbook-admin-header h2 { margin: 0; }
+.guestbook-admin-list {
+    display: grid;
+    max-height: 260px;
+    gap: 7px;
+    margin-top: 14px;
+    overflow: auto;
+}
+
+.guestbook-admin-item {
+    display: grid;
+    grid-template-columns: minmax(100px, 0.3fr) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-bottom: 1px solid var(--line);
+}
+
+.guestbook-admin-item p { margin: 0; overflow-wrap: anywhere; }
+.guestbook-admin-item time { color: var(--ink-soft); font-size: 0.72rem; }
+.guestbook-delete {
+    min-height: 44px;
+    border: 1px solid #b86858;
+    background: transparent;
+    color: #a54f42;
+}
+
+.subalbum-admin {
+    width: min(1600px, calc(100% - 40px));
+    margin: 0 auto 24px;
+    padding: 18px;
+    border: 1px solid var(--line);
+    background: rgba(255, 249, 233, 0.76);
+}
+.subalbum-admin-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.subalbum-admin-header h2 { margin: 0; font-family: Georgia, serif; font-size: 1.25rem; font-weight: 400; }
+.subalbum-admin-list {
+    display: grid;
+    gap: 8px;
+    margin-top: 12px;
+}
+.subalbum-admin-item {
+    display: grid;
+    grid-template-columns: minmax(120px, 0.35fr) minmax(0, 1fr) auto auto;
+    align-items: center;
+    gap: 12px;
+    padding: 10px;
+    border-bottom: 1px solid var(--line);
+}
+.subalbum-admin-item p { min-width: 0; margin: 0; overflow-wrap: anywhere; }
+.subalbum-admin-actions { display: flex; gap: 7px; }
+.subalbum-admin-actions button {
+    min-height: 44px;
+    padding: 0 12px;
+    border: 1px solid var(--line);
+    background: transparent;
+    color: var(--ink);
+}
+.subalbum-admin-actions button:first-child {
+    border-color: #3e6e5a;
+    background: #3e6e5a;
+    color: white;
+}
+
+.admin-data-section {
+    width: min(1600px, calc(100% - 40px));
+    margin: 0 auto 24px;
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+}
+.admin-data-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+.admin-data-header h2 {
+    margin: 0;
+    color: var(--ink);
+    font-family: Georgia, serif;
+    font-size: 1.25rem;
+    font-weight: 400;
+}
+.admin-data-list {
+    display: grid;
+    margin-top: 12px;
+}
+.admin-data-row {
+    display: grid;
+    grid-template-columns: minmax(160px, 1fr) minmax(0, 2fr) minmax(120px, auto);
+    align-items: center;
+    gap: 12px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--line);
+}
+.admin-data-row p { margin: 0; overflow-wrap: anywhere; }
+.admin-data-row time,
+.admin-data-meta {
+    color: var(--ink-soft);
+    font-size: 0.78rem;
+}
+.admin-activity-row {
+    grid-template-columns: minmax(120px, 0.7fr) minmax(0, 2fr) minmax(140px, auto);
+}
+
+@media (max-width: 780px) {
+    .subalbum-admin { width: calc(100% - 32px); }
+    .admin-data-section { width: calc(100% - 32px); }
+    .subalbum-admin-item {
+        grid-template-columns: 1fr auto;
+    }
+    .subalbum-admin-item p,
+    .subalbum-admin-item > span {
+        grid-column: 1 / -1;
+    }
+    .admin-overview {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        width: calc(100% - 32px);
+    }
+    .admin-insights {
+        grid-template-columns: 1fr;
+        width: calc(100% - 32px);
+    }
+    .guestbook-admin { width: calc(100% - 32px); }
+    .guestbook-admin-item { grid-template-columns: 1fr auto; }
+    .guestbook-admin-item time { grid-column: 1 / -1; grid-row: 2; }
+    .admin-data-row,
+    .admin-activity-row {
+        grid-template-columns: 1fr;
+        gap: 3px;
+    }
+}
