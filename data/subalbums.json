@@ -2,10 +2,10 @@
   {
     "id": "47b96724-d0c2-4de5-be1e-ddfc2f7b3fdc",
     "name": "test222",
-    "description": "",
+    "description": "Yêu cầu liên kết media gốc vào album con đã duyệt.",
     "parentAlbumId": "12A2",
     "status": "approved",
-    "createdAt": "2026-12-06T17:16:08.732Z",
-    "approvedAt": "2026-12-06T17:16:34.780Z"
+    "createdAt": "2026-12-06T17:51:33.543Z",
+    "approvedAt": "2026-12-06T17:52:04.271Z"
   }
 ]
