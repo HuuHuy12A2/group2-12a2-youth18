@@ -8,20 +8,35 @@ document.addEventListener("DOMContentLoaded", function() {
 
     if (!settingsBtn) return;
 
-    // Mở/Đóng panel
+    function closeSettingsPanel(restoreFocus = false) {
+        settingsPanel.classList.add('fx-hidden');
+        settingsPanel.setAttribute('aria-hidden', 'true');
+        settingsBtn.setAttribute('aria-expanded', 'false');
+        if (restoreFocus) settingsBtn.focus();
+    }
+
     settingsBtn.addEventListener('click', (e) => {
         e.stopPropagation();
-        settingsPanel.classList.toggle('fx-hidden');
+        const isOpen = settingsPanel.classList.contains('fx-hidden');
+        settingsPanel.classList.toggle('fx-hidden', !isOpen);
+        settingsPanel.setAttribute('aria-hidden', String(!isOpen));
+        settingsBtn.setAttribute('aria-expanded', String(isOpen));
+        if (isOpen) closeBtn.focus();
     });
 
     closeBtn.addEventListener('click', () => {
-        settingsPanel.classList.add('fx-hidden');
+        closeSettingsPanel(true);
     });
 
     // Đóng panel khi bấm ra ngoài
     document.addEventListener('click', (e) => {
         if (!settingsPanel.contains(e.target) && !settingsBtn.contains(e.target)) {
-            settingsPanel.classList.add('fx-hidden');
+            closeSettingsPanel();
+        }
+    });
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !settingsPanel.classList.contains('fx-hidden')) {
+            closeSettingsPanel(true);
         }
     });
 

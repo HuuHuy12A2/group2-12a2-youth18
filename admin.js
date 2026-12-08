@@ -36,6 +36,7 @@ const approveAllButton = document.getElementById("approveAllButton");
 // NEW DOM ELEMENTS
 const toastContainer = document.getElementById("toastContainer");
 const confirmModal = document.getElementById("confirmModal");
+const confirmTitle = document.getElementById("confirmTitle");
 const confirmMessage = document.getElementById("confirmMessage");
 const confirmCancel = document.getElementById("confirmCancel");
 const confirmOk = document.getElementById("confirmOk");
@@ -50,6 +51,7 @@ const submissionChart = document.getElementById("submissionChart");
 const topTags = document.getElementById("topTags");
 const guestbookAdminList = document.getElementById("guestbookAdminList");
 const refreshGuestbookAdmin = document.getElementById("refreshGuestbookAdmin");
+const toggleGuestbookAdmin = document.getElementById("toggleGuestbookAdmin");
 
 // EVENT LISTENERS
 loginForm.addEventListener("submit", handleLogin);
@@ -68,6 +70,12 @@ document.addEventListener("keydown", event => {
     }
 });
 refreshGuestbookAdmin.addEventListener("click", loadGuestbookForAdmin);
+toggleGuestbookAdmin.addEventListener("click", () => {
+    const expanded = toggleGuestbookAdmin.getAttribute("aria-expanded") === "true";
+    toggleGuestbookAdmin.setAttribute("aria-expanded", String(!expanded));
+    toggleGuestbookAdmin.textContent = expanded ? "Mở rộng" : "Thu gọn";
+    guestbookAdminList.hidden = expanded;
+});
 
 /* ================= HỆ THỐNG THÔNG BÁO & XÁC NHẬN MỚI ================= */
 
@@ -87,10 +95,11 @@ function showToast(message, type = "success") {
     }, 3500);
 }
 
-function showConfirm(message) {
+function showConfirm(message, title = "Xác nhận") {
     return new Promise((resolve) => {
         if (confirmResolver) resolveConfirm(false);
         confirmResolver = resolve;
+        confirmTitle.textContent = title;
         confirmMessage.textContent = message;
         confirmModal.classList.remove("hidden");
     });
@@ -145,6 +154,7 @@ async function handleLogin(event) {
         await loadSubmissions();  
         loginSection.classList.add("hidden");  
         adminSection.classList.remove("hidden");  
+        requestAnimationFrame(drawSubmissionChart);
         window.dispatchEvent(new CustomEvent("admin-auth-ready"));
     } catch (error) {  
         adminPasswordValue = "";  
@@ -467,7 +477,8 @@ function drawSubmissionChart() {
     const chartHeight = height - 44;
     const maxCount = Math.max(1, ...counts.map(item => item.count));
     const slot = (width - padding * 2) / counts.length;
-    context.strokeStyle = "rgba(57,78,76,.18)";
+    const styles = getComputedStyle(document.documentElement);
+    context.strokeStyle = styles.getPropertyValue("--line").trim();
     context.beginPath();
     context.moveTo(padding, height - 24);
     context.lineTo(width - padding, height - 24);
@@ -478,9 +489,9 @@ function drawSubmissionChart() {
         const barHeight = (item.count / maxCount) * chartHeight;
         const x = padding + slot * index + slot / 2 - barWidth / 2;
         const y = height - 24 - barHeight;
-        context.fillStyle = item.count ? "#b87932" : "#d8cfba";
+        context.fillStyle = item.count ? styles.getPropertyValue("--sun-deep").trim() : styles.getPropertyValue("--paper-deep").trim();
         context.fillRect(x, y, barWidth, barHeight);
-        context.fillStyle = "#667775";
+        context.fillStyle = styles.getPropertyValue("--ink-soft").trim();
         context.fillText(item.label, x + barWidth / 2, height - 10);
     });
 }
@@ -500,7 +511,7 @@ async function loadMediaOverview() {
 async function loadGuestbookForAdmin() {
     guestbookAdminList.innerHTML = "<p>Đang tải sổ lưu bút…</p>";
     try {
-        const response = await fetch(`${WORKER_URL}/guestbook`);
+        const response = await fetch(`${WORKER_URL}/guestbook?refresh=1`);
         const data = await response.json();
         if (!response.ok) throw new Error(data.error || "Không thể tải sổ lưu bút.");
         const entries = Array.isArray(data.entries) ? data.entries : [];
@@ -526,7 +537,7 @@ async function loadGuestbookForAdmin() {
             remove.type = "button";
             remove.className = "guestbook-delete";
             remove.textContent = "Xóa";
-            remove.addEventListener("click", () => deleteGuestbookEntry(entry.id, entry.name));
+            remove.addEventListener("click", () => deleteGuestbookEntry(entry.id, entry.name, remove));
             item.append(person, message, time, remove);
             guestbookAdminList.appendChild(item);
         });
@@ -536,9 +547,14 @@ async function loadGuestbookForAdmin() {
     }
 }
 
-async function deleteGuestbookEntry(id, name) {
+async function deleteGuestbookEntry(id, name, removeButton) {
+    if (removeButton?.disabled) return;
     const confirmed = await showConfirm(`Xóa lời lưu bút của "${name}"?`);
     if (!confirmed) return;
+    if (removeButton) {
+        removeButton.disabled = true;
+        removeButton.textContent = "Đang xóa...";
+    }
     try {
         const response = await fetch(`${WORKER_URL}/guestbook`, {
             method: "DELETE",
@@ -554,6 +570,10 @@ async function deleteGuestbookEntry(id, name) {
         await loadGuestbookForAdmin();
     } catch (error) {
         showToast(error.message, "error");
+        if (removeButton) {
+            removeButton.disabled = false;
+            removeButton.textContent = "Xóa";
+        }
     }
 }
 

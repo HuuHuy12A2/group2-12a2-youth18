@@ -8,7 +8,15 @@ colors:
   sky: "#eee5d3"
   sky-deep: "#d9c9ad"
   sun: "#d2a253"
+  sun-soft: "#e6c982"
   sun-deep: "#79582f"
+  danger: "#a54f42"
+  danger-border: "#b86858"
+  error: "#963b31"
+  success: "#355a3b"
+  success-soft: "#e0eee0"
+  warning: "#805a25"
+  warning-soft: "#fbf0cc"
   paper: "#f8f0df"
   paper-shadow: "#e9dcc3"
   line: "rgba(77, 62, 42, 0.25)"
@@ -17,7 +25,7 @@ colors:
 typography:
   display:
     fontFamily: '"Cormorant Garamond", Georgia, "Times New Roman", serif'
-    fontSize: "clamp(3rem, 5vw, 4.3rem)"
+    fontSize: "clamp(3.2rem, 5.6vw, 5rem)"
     fontWeight: 600
     lineHeight: 0.98
     letterSpacing: "-0.035em"
@@ -64,7 +72,7 @@ components:
     padding: "7px 10px"
     height: "40px"
   filter-tag:
-    backgroundColor: "#e6c982"
+    backgroundColor: "{colors.sun-soft}"
     textColor: "#433727"
     rounded: "{rounded.square}"
     padding: "6px 8px 6px 13px"
@@ -75,7 +83,7 @@ components:
     padding: "10px"
   success-receipt:
     backgroundColor: "{colors.paper}"
-    textColor: "#355a3b"
+    textColor: "{colors.success}"
     rounded: "{rounded.square}"
     padding: "11px 20px 11px 52px"
 ---
@@ -104,8 +112,13 @@ The palette draws from late-afternoon classroom light: dark brown ink for readin
 - **Deep ochre** (`{colors.sun-deep}`): primary actions and selected album details; pair with paper-colored text.
 
 ### Secondary
-- **Sun-warmed gold** (`{colors.sun}`): small markers, focus accents, and light.
+- **Sun-warmed gold** (`{colors.sun}`): focus accents and light.
+- **Soft gold** (`{colors.sun-soft}`): selected filter tags and the pending-review summary.
 - **Quiet olive** (`{colors.green}`): restrained supporting labels and secondary cues.
+
+### Semantic
+- **Success** (`{colors.success}` and `{colors.success-soft}`), **warning** (`{colors.warning}` and `{colors.warning-soft}`), and **error** (`{colors.error}` and `{colors.danger}`) keep status colors consistent across forms and moderation.
+- **Destructive actions** use `{colors.danger}` with `{colors.danger-border}`; label the action so red is never the only cue.
 
 ### Neutral
 - **Soft brown ink** (`{colors.ink-soft}`): supporting copy.
@@ -180,6 +193,9 @@ Square corners and fine edges define paper, fields, and actions. Circular forms 
 - **State:** selected tags widen and deepen to ochre; on mobile, arrange them in a horizontal scrolling row.
 - **Touch targets:** filter notes, album pagination, and their close controls are at least 44px high.
 
+### Guestbook Writing Surface
+Use the pale classroom sky for the writing form so composing a memory is distinct from the warm-paper slips that hold submitted entries.
+
 ### Navigation
 - **Style:** a slim, sticky paper bar with ink links and a small ochre underline.
 - **Mobile:** preserve the direct album action and place the remaining links in the expandable menu.
@@ -192,6 +208,9 @@ A successful upload receives a small, ruled-paper slip with a drawn check seal. 
 
 ### Contribution Drop
 While a file is dragged over the upload area, the existing photo-frame mark lifts slightly to signal that a memory can be filed there. Keep the response brief and honor reduced-motion preferences.
+
+### Administration
+The review dashboard belongs to the same yearbook world: warm paper, graphite-brown ink, deep-ochre primary actions, and quiet olive supporting cues. Use soft gold to make pending reviews easy to spot. Keep destructive actions clearly red and retain the existing review workflow.
 
 ### Subalbum Menu
 The album index opens a dedicated paper overlay with two clear paths: browse approved subalbums or request a new one. Existing media can be linked through the source picker, whose close control stays pinned while its contents scroll; tapping its backdrop dismisses the picker and create flow. New uploads use the shared contribution form. Uploads made before a subalbum is approved remain in the root submission flow and can be linked after approval.

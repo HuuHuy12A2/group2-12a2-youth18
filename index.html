@@ -10,7 +10,7 @@
 	<link rel="stylesheet" type="text/css" href="styles/guestbook.css">
 	<link rel="stylesheet" type="text/css" href="styles/subalbums.css">
 	<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.css" />
-	<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js"></script>
+	<script src="https://cdnjs.cloudflare.com/ajax/libs/cropperjs/1.5.13/cropper.min.js" defer></script>
 </head>
 <body>
 	
@@ -40,10 +40,8 @@
 					</div>
 					<div class="hero-bottom">
 						<a class="open-popup hero-action" href="#galleryPopup">Mở album ảnh và video</a>
-						<div class="hero-memory">
-							<p class="hero-memory-label">Lời Thổ Lộ</p>
-							<blockquote>Cùng nhau suốt 3 năm cấp ba đã để lại trong bản thân mình nhiều kỉ niệm và cảm xúc đáng nhớ.</blockquote>
-							<cite>Hữu Huy</cite>
+						<div class="quote-box">
+							<p class="quote-text"></p>
 						</div>
 					</div>
 				</div>
@@ -52,7 +50,7 @@
 		
 
 		<div class="naviLayout">
-			<button class="menu" type="button" aria-label="Mở menu">
+			<button class="menu" type="button" aria-label="Mở menu" aria-expanded="false" aria-controls="navibar">
 				<svg class="icon icon-menu" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
 				<svg class="icon icon-close" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
 			</button>
@@ -76,18 +74,21 @@
 					<a class="navi" href="#wish">Lời chúc</a>
 				</div>
 				<div class="navi-card">
-					<a class="navi" href="#contributeSection">Up load</a>
+					<a class="navi" href="#guestbook">Lời nhắn</a>
+				</div>
+				<div class="navi-card">
+					<a class="navi" href="#contributeSection">Đóng góp</a>
 				</div>
 				<div class="navi-card">
 					<a class="navi" href="admin.html" target="_blank">Admin</a>
 				</div>
 
 				<!-- NÚT CÀI ĐẶT HIỆU ỨNG -->
-				<button id="fx-settings-btn" type="button" title="Cài đặt hiệu ứng" aria-label="Cài đặt hiệu ứng">
+				<button id="fx-settings-btn" type="button" title="Cài đặt hiệu ứng" aria-label="Cài đặt hiệu ứng" aria-expanded="false" aria-controls="fx-settings-panel">
 					<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h9m4 0h3M4 17h3m4 0h9M13 5v4M7 15v4"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></svg>
 				</button>
 
-				<div id="fx-settings-panel" class="fx-hidden">
+				<div id="fx-settings-panel" class="fx-hidden" aria-hidden="true">
 				    <div class="fx-panel-header">
 				        <span>Cài đặt hiệu ứng</span>
 				        <button id="fx-close-btn" type="button" aria-label="Đóng cài đặt hiệu ứng">
@@ -136,9 +137,6 @@
 				</div>
 				<!-- main-sidebar -->
 				<div class="sidebar-main">
-					<div class="quote-box">
-						<p class="quote-text"></p>
-					</div>
 					<div class="info-card">
 						<h3>Thông tin lớp:</h3>
 						<p>Niên khóa: 2023-2026</p>
@@ -348,11 +346,38 @@
                     <p class="recaptcha-note">Lời nhắn được kiểm tra chống spam bằng reCAPTCHA của Google.</p>
                     <p id="guestbookStatus" class="guestbook-status" aria-live="polite"></p>
                 </form>
+                <button id="openGuestbook" class="guestbook-open-button" type="button" aria-haspopup="dialog" aria-controls="guestbookPopup">
+                    Mở sổ lưu bút
+                </button>
+            </div>
+        </section>
+
+        <div id="guestbookPopup" class="guestbook-popup" hidden>
+            <section class="guestbook-popup-dialog" role="dialog" aria-modal="true" aria-labelledby="guestbookPopupTitle">
+                <header class="guestbook-popup-header">
+                    <div>
+                        <p class="guestbook-popup-kicker">Lưu bút 12A2</p>
+                        <h2 id="guestbookPopupTitle">Sổ lưu bút</h2>
+                    </div>
+                    <button id="closeGuestbook" class="guestbook-close-button" type="button" aria-label="Đóng sổ lưu bút">Đóng</button>
+                </header>
                 <div id="guestbookEntries" class="guestbook-entries" aria-live="polite">
                     <p class="guestbook-loading">Đang mở sổ lưu bút…</p>
                 </div>
-            </div>
-        </section>
+                <nav class="guestbook-pagination" aria-label="Phân trang sổ lưu bút">
+                    <button id="guestbookPrev" type="button" aria-label="Trang trước">Trước</button>
+                    <div class="guestbook-page-controls">
+                        <span id="guestbookPageLabel" aria-live="polite">Trang 1 / 1</span>
+                        <form id="guestbookPageForm" class="guestbook-page-jump">
+                            <label for="guestbookPageInput">Đến trang</label>
+                            <input id="guestbookPageInput" type="number" min="1" value="1" inputmode="numeric">
+                            <button type="submit">Đi</button>
+                        </form>
+                    </div>
+                    <button id="guestbookNext" type="button" aria-label="Trang sau">Sau</button>
+                </nav>
+            </section>
+        </div>
 
 		<section id="contributeSection" class="contribute-section">
             <div class="section-header">
@@ -386,11 +411,11 @@
         </section>
 
 		<!-- Popup chỉnh sửa ảnh -->
-		<div id="editModal" class="modal-overlay" style="display: none;">
+		<div id="editModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" aria-hidden="true" style="display: none;">
 		    <div class="modal-content">
 		        <div class="modal-header">
-		            <h3>Chỉnh sửa ảnh</h3>
-		            <button id="closeModalBtn" class="modal-close">&times;</button>
+		            <h3 id="editModalTitle">Chỉnh sửa ảnh</h3>
+		            <button id="closeModalBtn" class="modal-close" type="button" aria-label="Đóng chỉnh sửa ảnh">&times;</button>
 		        </div>
 		        <div class="modal-body">
 		            <div class="crop-container">
@@ -425,18 +450,18 @@
 		</div>
 
 		<!-- POPUP gallery -->
-		<div id="galleryPopup" class="popup">
+		<div id="galleryPopup" class="popup" role="dialog" aria-modal="true" aria-label="Album ảnh và video" aria-hidden="true">
 	  		<div class="popup-inner">
 
 	    		<!-- FILTER -->
 	    		<aside class="filter open">
-	      			<button class="toggle-filter" type="button" aria-expanded="true">Mục lục ký ức <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></button>
+	      			<button class="toggle-filter" type="button" aria-expanded="true" aria-controls="filterContent">Mục lục ký ức <span aria-hidden="true"><svg class="icon" viewBox="0 0 24 24" focusable="false"><path d="m6 9 6 6 6-6"/></svg></span></button>
 	      			<span id="totalCount">Đang mở những trang đầu tiên…</span>
 					<button id="openSubAlbumMenu" class="subalbum-menu-trigger" type="button" aria-haspopup="dialog" aria-controls="subAlbumMenu">Album con</button>
 	      			<button class="close-btn" type="button" aria-label="Đóng album">
 	      				<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
 	      			</button>
-	      			<div class="filter-content">
+	      			<div class="filter-content" id="filterContent">
 	        			<button class="tag-btn active" data-tag="all">Tất cả</button>
 	        		<!-- tags sẽ được tạo tự động bằng js-->
 	      			</div>
@@ -450,8 +475,8 @@
 	      			<!--media cho gallery được nhập từ json và lọc trong js-->
 
 	      			<div class="scroll-trigger"></div>
-					<div class="album-controls" aria-label="Điều hướng album">
-						<button class="album-prev" type="button" disabled>
+					<div class="album-controls" role="group" aria-label="Điều hướng album">
+						<button class="album-prev" type="button" aria-label="Trang trước" disabled>
 							<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>
 							<span>Trang trước</span>
 						</button>
@@ -459,7 +484,7 @@
 						<label class="album-jump-label" for="albumPageInput">Đến trang</label>
 						<input class="album-page-input" id="albumPageInput" type="number" min="1" value="1" inputmode="numeric" aria-label="Số trang muốn đến">
 						<button class="album-go" type="button">Đi</button>
-						<button class="album-next" type="button" disabled>
+						<button class="album-next" type="button" aria-label="Trang sau" disabled>
 							<span>Trang sau</span>
 							<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m9 18 6-6-6-6"/></svg>
 						</button>
@@ -481,6 +506,7 @@
 				<div class="subalbum-menu-options" role="group" aria-label="Thao tác album con">
 					<button id="subAlbumViewTab" type="button" aria-controls="subAlbumViewPanel" aria-pressed="true" class="active">Xem album con</button>
 					<button id="subAlbumCreateTab" type="button" aria-controls="subAlbumCreatePanel" aria-pressed="false">Tạo album mới</button>
+					<button id="subAlbumLinkTab" type="button" aria-controls="subAlbumLinkPanel" aria-pressed="false">Liên kết media có sẵn</button>
 				</div>
 				<div id="subAlbumViewPanel" class="subalbum-menu-panel" role="region" aria-labelledby="subAlbumViewTab">
 					<label for="subAlbumBrowseSelect">Chọn album</label>
@@ -505,10 +531,20 @@
 								<button id="uploadSubAlbumMedia" type="button">Tải ảnh/video mới</button>
 							</div>
 							<p class="subalbum-upload-note">Album mới cần được admin duyệt trước. Ảnh/video tải lên lúc này sẽ vào album gốc để chờ duyệt; sau khi album con được duyệt, bạn có thể liên kết media vào đó.</p>
-							<button id="createSubAlbum" class="subalbum-create-button" type="button">Gửi yêu cầu tạo album</button>
-							<p id="subAlbumStatus" class="subalbum-status" aria-live="polite"></p>
+							<div class="subalbum-create-submit-bar">
+								<button id="createSubAlbum" class="subalbum-create-button" type="button">Gửi yêu cầu tạo album</button>
+								<p id="subAlbumStatus" class="subalbum-status" aria-live="polite"></p>
+							</div>
 						</div>
 					</div>
+				</div>
+				<div id="subAlbumLinkPanel" class="subalbum-menu-panel" role="region" aria-labelledby="subAlbumLinkTab" hidden>
+					<label for="subAlbumLinkTarget">Chọn album con đã duyệt</label>
+					<select id="subAlbumLinkTarget">
+						<option value="">Chọn album con</option>
+					</select>
+					<p class="subalbum-upload-note">Chọn media có sẵn từ album gốc để liên kết vào album con. Yêu cầu sẽ chờ Admin duyệt; file gốc không bị sao chép hoặc xóa.</p>
+					<button id="openSubAlbumLinkPicker" class="subalbum-create-button" type="button" disabled>Chọn media từ album gốc</button>
 				</div>
 			</section>
 		</div>
@@ -521,6 +557,10 @@
 						<h2 id="subAlbumPickerTitle">Chọn media từ album gốc</h2>
 					</div>
 					<button id="closeSubAlbumPicker" type="button" aria-label="Đóng">×</button>
+				</div>
+				<div class="subalbum-picker-actions subalbum-picker-submit-bar">
+					<button id="cancelSubAlbumSources" type="button" class="secondary">Hủy</button>
+					<button id="confirmSubAlbumSources" type="button">Gửi duyệt liên kết</button>
 				</div>
 				<p class="subalbum-picker-copy">Chọn media có sẵn để tạo liên kết chung trong album con. File gốc không bị sao chép hoặc tải lại.</p>
 				<label for="subAlbumTarget">Liên kết vào album</label>
@@ -536,15 +576,11 @@
 					<button id="clearSubAlbumSources" type="button">Bỏ chọn</button>
 				</div>
 				<div id="subAlbumSourceGrid" class="subalbum-source-grid"></div>
-				<div class="subalbum-picker-actions">
-					<button id="cancelSubAlbumSources" type="button" class="secondary">Hủy</button>
-					<button id="confirmSubAlbumSources" type="button">Gửi duyệt liên kết</button>
-				</div>
 			</div>
 		</div>
 
 		<!-- FULLSCREEN VIEWER -->
-		<div class="viewer">
+		<div class="viewer" role="dialog" aria-modal="true" aria-label="Xem ảnh hoặc video" aria-hidden="true">
 		  	<button class="prev" type="button" aria-label="Ảnh trước">
 		  		<svg class="icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m15 18-6-6 6-6"/></svg>
 		  	</button>

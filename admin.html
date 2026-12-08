@@ -28,6 +28,7 @@
         <!-- MODAL XÁC NHẬN TUỲ CHỈNH -->
         <div id="confirmModal" class="modal-overlay hidden">
             <div class="modal-box">
+                <p id="confirmTitle" class="modal-title">Xác nhận</p>
                 <p id="confirmMessage" style="margin-bottom: 20px; font-size: 16px; color: #e5e7eb;"></p>
                 <div style="display: flex; gap: 10px; justify-content: flex-end;">
                     <button id="confirmCancel" class="modal-btn cancel-btn">Huỷ</button>
@@ -55,7 +56,17 @@
                 </button>
             </header>
 
-            <section class="admin-overview" aria-label="Tổng quan">
+            <nav class="admin-quick-nav" aria-label="Điều hướng bảng quản trị">
+                <a href="#overview">Tổng quan</a>
+                <a href="#insights">Phân tích</a>
+                <a href="#guestbookAdmin">Sổ lưu bút</a>
+                <a href="#subalbumAdmin">Yêu cầu album</a>
+                <a href="#approvedSubAlbumsSection">Album đã duyệt</a>
+                <a href="#activitySection">Hoạt động</a>
+                <a href="#mediaReview">Duyệt media</a>
+            </nav>
+
+            <section id="overview" class="admin-overview" aria-label="Tổng quan">
                 <article class="admin-stat">
                     <span>Bài chờ duyệt</span>
                     <strong id="overviewPending">0</strong>
@@ -74,7 +85,7 @@
                 </article>
             </section>
 
-            <section class="admin-insights">
+            <section id="insights" class="admin-insights">
                 <article class="admin-chart-card">
                     <h2>Bài chờ theo thời gian</h2>
                     <canvas id="submissionChart" width="700" height="220" aria-label="Biểu đồ bài chờ duyệt"></canvas>
@@ -85,15 +96,20 @@
                 </article>
             </section>
 
-            <section class="guestbook-admin">
+            <section id="guestbookAdmin" class="guestbook-admin">
                 <div class="guestbook-admin-header">
                     <h2>Sổ lưu bút</h2>
-                    <button id="refreshGuestbookAdmin" type="button" class="secondary-button">Tải lại</button>
+                    <div class="guestbook-admin-actions">
+                        <button id="toggleGuestbookAdmin" type="button" class="secondary-button" aria-expanded="true" aria-controls="guestbookAdminList">
+                            Thu gọn
+                        </button>
+                        <button id="refreshGuestbookAdmin" type="button" class="secondary-button">Tải lại</button>
+                    </div>
                 </div>
                 <div id="guestbookAdminList" class="guestbook-admin-list"></div>
             </section>
 
-            <section class="subalbum-admin">
+            <section id="subalbumAdmin" class="subalbum-admin">
                 <div class="subalbum-admin-header">
                     <h2>Yêu cầu album con</h2>
                     <button id="refreshSubAlbumsAdmin" type="button" class="secondary-button">Tải lại</button>
@@ -101,7 +117,7 @@
                 <div id="subAlbumRequestList" class="subalbum-admin-list"></div>
             </section>
 
-            <section class="admin-data-section">
+            <section id="approvedSubAlbumsSection" class="admin-data-section">
                 <div class="admin-data-header">
                     <h2>Album con đã duyệt</h2>
                     <button id="refreshApprovedSubAlbums" type="button" class="secondary-button">Tải lại</button>
@@ -109,15 +125,22 @@
                 <div id="approvedSubAlbumList" class="admin-data-list" aria-live="polite"></div>
             </section>
 
-            <section class="admin-data-section">
+            <section id="activitySection" class="admin-data-section">
                 <div class="admin-data-header">
                     <h2>Hoạt động gần đây</h2>
-                    <button id="refreshAdminActivity" type="button" class="secondary-button">Tải lại</button>
+                    <div class="admin-data-actions">
+                        <button id="toggleAdminActivity" type="button" class="secondary-button" aria-expanded="true" aria-controls="adminActivityList">Thu gọn</button>
+                        <button id="clearAdminActivity" type="button" class="danger-button">Xóa hết</button>
+                        <button id="refreshAdminActivity" type="button" class="secondary-button">Tải lại</button>
+                    </div>
+                </div>
+                <div id="adminActivityContextMenu" class="admin-context-menu" hidden>
+                    <button type="button" id="deleteAdminActivityItem">Xóa mục này</button>
                 </div>
                 <div id="adminActivityList" class="admin-data-list" aria-live="polite"></div>
             </section>
 
-            <div class="admin-layout">
+            <div id="mediaReview" class="admin-layout">
                 <aside class="submission-list">
                     <div class="list-header">
                         <h2>Danh sách</h2>
