@@ -46,36 +46,228 @@ export function initGuestbook() {
     const submitButton = document.getElementById("guestbookSubmit");
     const status = document.getElementById("guestbookStatus");
     const entriesContainer = document.getElementById("guestbookEntries");
+    const popup = document.getElementById("guestbookPopup");
+    const openButton = document.getElementById("openGuestbook");
+    const closeButton = document.getElementById("closeGuestbook");
+    const prevButton = document.getElementById("guestbookPrev");
+    const nextButton = document.getElementById("guestbookNext");
+    const pageLabel = document.getElementById("guestbookPageLabel");
+    const pageForm = document.getElementById("guestbookPageForm");
+    const pageInput = document.getElementById("guestbookPageInput");
+    const pageSize = 6;
+    const batchSize = 30;
+    const loadedChunks = new Map();
+    let currentPage = 1;
+    let totalPages = 1;
+    let totalCount = 0;
+    let loading = false;
+    let loadError = "";
+    let entriesLoaded = false;
+    let firstBatchPromise = null;
 
-    async function loadEntries() {
-        try {
-            const response = await fetch(`${WORKER_URL}/guestbook`);
-            const data = await response.json();
-            if (!response.ok) throw new Error(data.error || "Không thể mở sổ lưu bút.");
+    function openPopup() {
+        popup.hidden = false;
+        document.body.classList.add("lock");
+        closeButton.focus();
+        if (!entriesLoaded && !loading) loadFirstBatch();
+    }
 
-            const entries = Array.isArray(data.entries) ? data.entries : [];
-            if (entries.length === 0) {
-                entriesContainer.innerHTML = '<p class="guestbook-loading">Sổ lưu bút đang chờ dòng ký ức đầu tiên.</p>';
-                return;
+    function closePopup() {
+        if (popup.hidden) return;
+        popup.hidden = true;
+        document.body.classList.remove("lock");
+        openButton.focus();
+    }
+
+    function renderPage() {
+        const pageStart = (currentPage - 1) * pageSize;
+        const chunkPage = Math.floor(pageStart / batchSize) + 1;
+        const chunkEntries = loadedChunks.get(chunkPage) || [];
+        const pageEntries = chunkEntries.slice(pageStart % batchSize, pageStart % batchSize + pageSize);
+        pageLabel.textContent = `Trang ${currentPage} / ${totalPages}`;
+        pageInput.value = String(currentPage);
+        pageInput.max = String(totalPages);
+        pageInput.disabled = loading || totalCount === 0;
+
+        if (loading) {
+            entriesContainer.innerHTML = '<p class="guestbook-loading">Đang mở sổ lưu bút…</p>';
+            pageLabel.textContent = "Đang tải…";
+            prevButton.disabled = true;
+            nextButton.disabled = true;
+            pageForm.querySelector("button").disabled = true;
+            return;
+        }
+
+        if (loadError && !loadedChunks.has(chunkPage)) {
+            entriesContainer.innerHTML = `<p class="guestbook-loading">${escapeText(loadError)}</p>`;
+            pageLabel.textContent = "Không thể tải";
+            prevButton.disabled = true;
+            nextButton.disabled = true;
+            pageForm.querySelector("button").disabled = true;
+            return;
+        }
+
+        if (totalCount === 0) {
+            entriesContainer.innerHTML = '<p class="guestbook-loading">Sổ lưu bút đang chờ dòng ký ức đầu tiên.</p>';
+            prevButton.disabled = true;
+            nextButton.disabled = true;
+            pageForm.querySelector("button").disabled = true;
+            return;
+        }
+
+        entriesContainer.innerHTML = pageEntries.map(entry => {
+            const createdAt = new Date(entry.createdAt);
+            const dateLabel = Number.isNaN(createdAt.getTime())
+                ? ""
+                : createdAt.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
+
+            return `
+                <article class="guestbook-entry">
+                    <strong>${escapeText(entry.name)}</strong>
+                    <p>${escapeText(entry.message)}</p>
+                    ${dateLabel ? `<time datetime="${escapeText(entry.createdAt)}">${dateLabel}</time>` : ""}
+                </article>`;
+        }).join("");
+
+        if (loadError) {
+            entriesContainer.insertAdjacentHTML("beforeend", `<p class="guestbook-loading">${escapeText(loadError)}</p>`);
+        }
+        prevButton.disabled = currentPage <= 1;
+        nextButton.disabled = currentPage >= totalPages;
+        pageForm.querySelector("button").disabled = false;
+    }
+
+    async function fetchChunk(chunkPage, refresh = false) {
+        const query = new URLSearchParams({
+            page: String(chunkPage),
+            limit: String(batchSize)
+        });
+        if (refresh) query.set("refresh", "1");
+        const response = await fetch(`${WORKER_URL}/guestbook?${query}`);
+        const data = await response.json();
+        if (!response.ok || data.success !== true) {
+            throw new Error(data.error || "Không thể mở sổ lưu bút.");
+        }
+        if (!Array.isArray(data.entries) || !Number.isInteger(data.totalCount) || data.totalCount < 0) {
+            throw new Error("Dữ liệu sổ lưu bút không hợp lệ.");
+        }
+        return data;
+    }
+
+    async function loadFirstBatch(refresh = false) {
+        if (firstBatchPromise) {
+            await firstBatchPromise;
+            if (!refresh) return;
+        }
+        loading = true;
+        loadError = "";
+        renderPage();
+        firstBatchPromise = (async () => {
+            try {
+                const data = await fetchChunk(1, refresh);
+                loadedChunks.clear();
+                loadedChunks.set(1, data.entries);
+                totalCount = data.totalCount;
+                totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+                currentPage = 1;
+                entriesLoaded = true;
+            } catch (error) {
+                entriesLoaded = loadedChunks.has(1);
+                loadError = error.message;
             }
-
-            entriesContainer.innerHTML = entries.map(entry => {
-                const createdAt = new Date(entry.createdAt);
-                const dateLabel = Number.isNaN(createdAt.getTime())
-                    ? ""
-                    : createdAt.toLocaleDateString("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric" });
-
-                return `
-                    <article class="guestbook-entry">
-                        <strong>${escapeText(entry.name)}</strong>
-                        <p>${escapeText(entry.message)}</p>
-                        ${dateLabel ? `<time datetime="${escapeText(entry.createdAt)}">${dateLabel}</time>` : ""}
-                    </article>`;
-            }).join("");
-        } catch (error) {
-            entriesContainer.innerHTML = `<p class="guestbook-loading">${escapeText(error.message)}</p>`;
+        })();
+        try {
+            await firstBatchPromise;
+        } finally {
+            firstBatchPromise = null;
+            loading = false;
+            renderPage();
         }
     }
+
+    async function loadChunk(chunkPage) {
+        if (loadedChunks.has(chunkPage)) return;
+        const data = await fetchChunk(chunkPage);
+        const resolvedChunkPage = Number.isInteger(data.page) && data.page > 0 ? data.page : chunkPage;
+        loadedChunks.set(resolvedChunkPage, data.entries);
+        totalCount = data.totalCount;
+        totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
+    }
+
+    async function navigateToPage(page) {
+        if (loading || !Number.isInteger(page) || page < 1 || page > totalPages) return;
+        loading = true;
+        loadError = "";
+        renderPage();
+        try {
+            const targetIndex = (page - 1) * pageSize;
+            const targetChunk = Math.floor(targetIndex / batchSize) + 1;
+            await loadChunk(targetChunk);
+            const resolvedPage = Math.min(page, totalPages);
+            const resolvedIndex = (resolvedPage - 1) * pageSize;
+            const resolvedChunk = Math.floor(resolvedIndex / batchSize) + 1;
+            await loadChunk(resolvedChunk);
+            const resolvedChunkEntries = loadedChunks.get(resolvedChunk) || [];
+            if (resolvedIndex % batchSize < resolvedChunkEntries.length || (resolvedPage === 1 && totalCount === 0)) {
+                currentPage = resolvedPage;
+            } else {
+                throw new Error("Không thể tải thêm lời nhắn. Vui lòng thử lại.");
+            }
+        } catch (error) {
+            loadError = error.message;
+        } finally {
+            loading = false;
+            renderPage();
+        }
+    }
+
+    openButton?.addEventListener("click", openPopup);
+    closeButton?.addEventListener("click", closePopup);
+    popup?.addEventListener("click", event => {
+        if (event.target === popup) closePopup();
+    });
+    prevButton?.addEventListener("click", () => {
+        if (currentPage > 1) navigateToPage(currentPage - 1);
+    });
+    nextButton?.addEventListener("click", () => {
+        if (currentPage < totalPages) navigateToPage(currentPage + 1);
+    });
+    pageInput.addEventListener("input", () => pageInput.setCustomValidity(""));
+    pageForm.addEventListener("submit", event => {
+        event.preventDefault();
+        const requestedPage = pageInput.valueAsNumber;
+        if (!Number.isInteger(requestedPage) || requestedPage < 1 || requestedPage > totalPages) {
+            pageInput.setCustomValidity(`Nhập số trang từ 1 đến ${totalPages}.`);
+            pageInput.reportValidity();
+            return;
+        }
+        pageInput.setCustomValidity("");
+        navigateToPage(requestedPage);
+    });
+
+    document.addEventListener("keydown", event => {
+        if (popup.hidden) return;
+        if (event.key === "Escape") {
+            event.preventDefault();
+            closePopup();
+            return;
+        }
+        if (event.key !== "Tab") return;
+
+        const focusable = [...popup.querySelectorAll(
+            "button:not(:disabled), [href], input:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])"
+        )].filter(element => !element.closest("[hidden]") && element.getClientRects().length > 0);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && document.activeElement === first) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && document.activeElement === last) {
+            event.preventDefault();
+            first.focus();
+        }
+    });
 
     form.addEventListener("submit", async event => {
         event.preventDefault();
@@ -112,7 +304,8 @@ export function initGuestbook() {
             form.reset();
             status.textContent = data.message || "Đã lưu lời nhắn.";
             status.className = "guestbook-status success";
-            await loadEntries();
+            currentPage = 1;
+            await loadFirstBatch(true);
         } catch (error) {
             status.textContent = error.message;
             status.className = "guestbook-status error";
@@ -121,5 +314,5 @@ export function initGuestbook() {
         }
     });
 
-    loadEntries();
+    loadFirstBatch();
 }

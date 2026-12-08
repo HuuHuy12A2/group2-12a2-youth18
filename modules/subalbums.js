@@ -23,8 +23,12 @@ export function initSubAlbums(mediaDataProvider) {
     const menuClose = document.getElementById("closeSubAlbumMenu");
     const viewTab = document.getElementById("subAlbumViewTab");
     const createTab = document.getElementById("subAlbumCreateTab");
+    const linkTab = document.getElementById("subAlbumLinkTab");
     const viewPanel = document.getElementById("subAlbumViewPanel");
     const createPanel = document.getElementById("subAlbumCreatePanel");
+    const linkPanel = document.getElementById("subAlbumLinkPanel");
+    const linkTarget = document.getElementById("subAlbumLinkTarget");
+    const openLinkPicker = document.getElementById("openSubAlbumLinkPicker");
     const uploadToSelectedButton = document.getElementById("uploadToSelectedSubAlbum");
     const uploadNewButton = document.getElementById("uploadSubAlbumMedia");
     const uploadSelect = document.getElementById("uploadSubAlbumIds");
@@ -33,12 +37,16 @@ export function initSubAlbums(mediaDataProvider) {
 
     function setMenuPanel(activePanel) {
         const viewing = activePanel === "view";
+        const creating = activePanel === "create";
         viewPanel.hidden = !viewing;
-        createPanel.hidden = viewing;
+        createPanel.hidden = !creating;
+        linkPanel.hidden = activePanel !== "link";
         viewTab.classList.toggle("active", viewing);
         viewTab.setAttribute("aria-pressed", String(viewing));
-        createTab.classList.toggle("active", !viewing);
-        createTab.setAttribute("aria-pressed", String(!viewing));
+        createTab.classList.toggle("active", creating);
+        createTab.setAttribute("aria-pressed", String(creating));
+        linkTab.classList.toggle("active", activePanel === "link");
+        linkTab.setAttribute("aria-pressed", String(activePanel === "link"));
     }
 
     function openMenu() {
@@ -81,6 +89,18 @@ export function initSubAlbums(mediaDataProvider) {
     createTab.addEventListener("click", () => {
         setMenuPanel("create");
         nameInput.focus();
+    });
+    linkTab.addEventListener("click", () => setMenuPanel("link"));
+    linkTarget.addEventListener("change", () => {
+        openLinkPicker.disabled = !linkTarget.value;
+    });
+    openLinkPicker.addEventListener("click", () => {
+        if (!linkTarget.value) return;
+        targetSelect.value = linkTarget.value;
+        renderSourceGrid();
+        picker.hidden = false;
+        document.body.classList.add("subalbum-picker-lock");
+        document.getElementById("closeSubAlbumPicker").focus();
     });
     document.getElementById("viewSelectedSubAlbum").addEventListener("click", closeMenu);
     uploadToSelectedButton.addEventListener("click", () => {
@@ -138,12 +158,18 @@ export function initSubAlbums(mediaDataProvider) {
                 });
             }
             targetSelect.innerHTML = '<option value="">Album mới (đặt tên trong mục Tạo album mới)</option>';
+            linkTarget.innerHTML = '<option value="">Chọn album con</option>';
             browseSelect.innerHTML = '<option value="">Album gốc 12A2</option>';
             approvedSubAlbums.forEach(album => {
                 const option = document.createElement("option");
                 option.value = album.id;
                 option.textContent = album.name;
                 targetSelect.appendChild(option);
+
+                const linkOption = document.createElement("option");
+                linkOption.value = album.id;
+                linkOption.textContent = album.name;
+                linkTarget.appendChild(linkOption);
 
                 const browseOption = document.createElement("option");
                 browseOption.value = album.id;
@@ -171,10 +197,21 @@ export function initSubAlbums(mediaDataProvider) {
         subAlbumFilterTags.innerHTML = "";
         const media = typeof mediaDataProvider === "function" ? mediaDataProvider() : [];
         const sourceUrls = new Set(Array.isArray(album?.sourceUrls) ? album.sourceUrls : []);
+        const sourceMetadata = album?.sourceMetadata && typeof album.sourceMetadata === "object"
+            ? album.sourceMetadata
+            : {};
         const base = album
             ? media.filter(item => sourceUrls.has(item.src))
             : media;
-        const tags = [...new Set(base.flatMap(item => Array.isArray(item.tags) ? item.tags : []))]
+        const tagCounts = new Map();
+        base.forEach(item => {
+            const metadataTags = sourceMetadata[item.src]?.tags;
+            const tags = Array.isArray(metadataTags) ? metadataTags : item.tags;
+            [...new Set(Array.isArray(tags) ? tags : [])].forEach(tag => {
+                tagCounts.set(tag, (tagCounts.get(tag) || 0) + 1);
+            });
+        });
+        const tags = [...tagCounts.keys()]
             .sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
         const albumId = browseSelect.value;
         const selected = new Set(
@@ -188,7 +225,7 @@ export function initSubAlbums(mediaDataProvider) {
             button.className = "subalbum-filter-tag";
             button.classList.toggle("active", selected.has(tag));
             button.dataset.tag = tag;
-            button.textContent = tag;
+            button.textContent = `${tag} (${tagCounts.get(tag) || 0})`;
             button.addEventListener("click", () => {
                 if (selected.has(tag)) selected.delete(tag);
                 else selected.add(tag);
@@ -226,6 +263,15 @@ export function initSubAlbums(mediaDataProvider) {
         const description = descriptionInput.value.trim();
         if (name.length < 2) {
             setStatus("Nhập tên album con trước khi gửi duyệt.", "error");
+            nameInput.focus();
+            return null;
+        }
+        const normalizedName = name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLocaleLowerCase("vi");
+        const duplicate = approvedSubAlbums.find(album =>
+            String(album.name || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim().toLocaleLowerCase("vi") === normalizedName
+        );
+        if (duplicate) {
+            setStatus(`Tên album "${duplicate.name}" đã tồn tại. Vui lòng chọn tên khác.`, "error");
             nameInput.focus();
             return null;
         }
@@ -291,8 +337,12 @@ export function initSubAlbums(mediaDataProvider) {
     function renderFilteredSourceGrid() {
         const media = typeof mediaDataProvider === "function" ? mediaDataProvider() : [];
         grid.innerHTML = "";
+        const targetId = targetSelect.value;
+        const targetAlbum = approvedSubAlbums.find(album => album.id === targetId);
+        const existingUrls = new Set(Array.isArray(targetAlbum?.sourceUrls) ? targetAlbum.sourceUrls : []);
         const filtered = media.filter(item =>
             (item.type === "image" || item.type === "video") &&
+            (!targetId || !existingUrls.has(item.src)) &&
             [...activeSourceFilterTags].every(tag => Array.isArray(item.tags) && item.tags.includes(tag))
         );
 
@@ -338,7 +388,10 @@ export function initSubAlbums(mediaDataProvider) {
     function closePicker() {
         picker.hidden = true;
         document.body.classList.remove("subalbum-picker-lock");
-        if (!menu.hidden) sourceButton.focus();
+        if (!menu.hidden) {
+            if (linkPanel && !linkPanel.hidden) openLinkPicker.focus();
+            else sourceButton.focus();
+        }
     }
 
     document.getElementById("closeSubAlbumPicker").addEventListener("click", closePicker);
@@ -370,6 +423,13 @@ export function initSubAlbums(mediaDataProvider) {
             if (targetId) {
                 const album = approvedSubAlbums.find(item => item.id === targetId);
                 if (!album) throw new Error("Không tìm thấy album con đã chọn.");
+                const existingUrls = new Set(Array.isArray(album.sourceUrls) ? album.sourceUrls : []);
+                const newUrls = sourceUrls.filter(src => !existingUrls.has(src));
+                if (newUrls.length === 0) {
+                    setStatus("Các media đã được liên kết vào album này. Chọn media khác.", "error");
+                    closePicker();
+                    return;
+                }
 
                 const response = await fetch(`${WORKER_URL}/subalbums`, {
                     method: "POST",
@@ -377,7 +437,7 @@ export function initSubAlbums(mediaDataProvider) {
                     body: JSON.stringify({
                         name: `${album.name} (liên kết thêm)`,
                         description: "Yêu cầu liên kết media gốc vào album con đã duyệt.",
-                        sourceUrls,
+                        sourceUrls: newUrls,
                         replaceAlbumId: targetId
                     })
                 });

@@ -19,6 +19,7 @@ export function initUpload(tagEngine) {
     const applyEditBtn = document.getElementById("applyEditBtn");
     let cropper = null;
     let currentEditingId = null;
+    let editModalOpener = null;
 
     init();
 
@@ -287,6 +288,34 @@ export function initUpload(tagEngine) {
     function setupModalEvents() {
         closeModalBtn.addEventListener("click", closeEditModal);
         cancelEditBtn.addEventListener("click", closeEditModal);
+        document.addEventListener("keydown", event => {
+            if (editModal.style.display === "none") return;
+            if (event.key === "Escape") {
+                event.preventDefault();
+                closeEditModal();
+                return;
+            }
+            if (event.key !== "Tab") return;
+
+            const focusable = [...editModal.querySelectorAll(
+                "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), [tabindex]:not([tabindex='-1'])"
+            )].filter(element => element.getClientRects().length > 0);
+            if (focusable.length === 0) {
+                event.preventDefault();
+                closeModalBtn.focus();
+                return;
+            }
+
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+            if (event.shiftKey && document.activeElement === first) {
+                event.preventDefault();
+                last.focus();
+            } else if (!event.shiftKey && document.activeElement === last) {
+                event.preventDefault();
+                first.focus();
+            }
+        });
         
         aspectRatioSelect.addEventListener("change", () => {
             if (cropper) {
@@ -305,6 +334,7 @@ export function initUpload(tagEngine) {
 
     function openEditModal(id) {
         currentEditingId = id;
+        editModalOpener = document.activeElement;
         const fileData = selectedFiles.find(item => item.id === id);
         if (!fileData) return;
 
@@ -327,17 +357,24 @@ export function initUpload(tagEngine) {
                 }
             });
             editModal.style.display = "flex";
+            editModal.setAttribute("aria-hidden", "false");
+            document.body.classList.add("lock");
+            closeModalBtn.focus();
         };
         reader.readAsDataURL(fileData.file);
     }
 
     function closeEditModal() {
         editModal.style.display = "none";
+        editModal.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("lock");
         if (cropper) {
             cropper.destroy();
             cropper = null;
         }
         currentEditingId = null;
+        if (editModalOpener?.isConnected) editModalOpener.focus();
+        editModalOpener = null;
     }
 
     function updateEstimatedSize() {

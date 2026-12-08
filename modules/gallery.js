@@ -19,6 +19,9 @@ export function initGallery() {
     let startX, startY;
     let currentX = 0;
     let currentY = 0;
+    let activePointerId = null;
+    let galleryOpener = null;
+    let viewerOpener = null;
     const MIN_ZOOM = 1;
     const MAX_ZOOM = 5;
     let isAlbumTurning = false;
@@ -94,7 +97,22 @@ export function initGallery() {
     /* ================= TAG RENDER ================= */
     function renderTags() {
         const tagMap = {};
-        mediaData.forEach(m => { m.tags.forEach(t => { tagMap[t] = (tagMap[t] || 0) + 1; }); });
+        const subAlbums = Array.isArray(window.__approvedSubAlbums) ? window.__approvedSubAlbums : [];
+        const album = subAlbums.find(item => item.id === currentSubAlbumId);
+        const sourceUrls = album
+            ? new Set(Array.isArray(album.sourceUrls) ? album.sourceUrls : [])
+            : null;
+        const sourceMetadata = album?.sourceMetadata && typeof album.sourceMetadata === "object"
+            ? album.sourceMetadata
+            : {};
+        mediaData.forEach(m => {
+            if (sourceUrls && !sourceUrls.has(m.src)) return;
+            const metadataTags = sourceMetadata[m.src]?.tags;
+            const tags = Array.isArray(metadataTags) ? metadataTags : m.tags;
+            (Array.isArray(tags) ? tags : []).forEach(t => {
+                tagMap[t] = (tagMap[t] || 0) + 1;
+            });
+        });
         const sorted = Object.keys(tagMap).sort((a, b) => a.localeCompare(b, undefined, { numeric: true }));
         filterContent.querySelectorAll('.tag-btn:not([data-tag="all"])').forEach(button => button.remove());
         sorted.forEach(tag => {
@@ -117,10 +135,17 @@ export function initGallery() {
         const selectedTags = [...activeTags, ...activeSubAlbumTags];
         if (album) {
             const sourceUrls = new Set(Array.isArray(album.sourceUrls) ? album.sourceUrls : []);
-            filteredData = mediaData.filter(item =>
-                sourceUrls.has(item.src) &&
-                selectedTags.every(tag => Array.isArray(item.tags) && item.tags.includes(tag))
-            );
+            const sourceMetadata = album.sourceMetadata && typeof album.sourceMetadata === "object"
+                ? album.sourceMetadata
+                : {};
+            filteredData = mediaData.filter(item => {
+                if (!sourceUrls.has(item.src)) return false;
+                const metadataTags = sourceMetadata[item.src]?.tags;
+                const effectiveTags = Array.isArray(metadataTags) ? metadataTags : item.tags;
+                return selectedTags.every(tag =>
+                    Array.isArray(effectiveTags) && effectiveTags.includes(tag)
+                );
+            });
         } else if (selectedTags.length === 0) {
             filteredData = [...mediaData];
         } else {
@@ -200,6 +225,11 @@ export function initGallery() {
             const wrapper = document.createElement("div");
             wrapper.className = "media-item is-loading";
             wrapper.dataset.index = index;
+            if (media.type === "image" || media.type === "video" && isYouTubeUrl(media.src)) {
+                wrapper.setAttribute("role", "button");
+                wrapper.tabIndex = 0;
+                wrapper.setAttribute("aria-label", `Mở ${media.type === "image" ? "ảnh" : "video"} kỷ niệm ${index + 1}`);
+            }
             wrapper.dataset.tilt = String((index % 5) - 2);
             wrapper.style.setProperty("--photo-tilt", `${((index % 5) - 2) * 0.45}deg`);
             wrapper.style.setProperty("--reveal-delay", `${offset * 38}ms`);
@@ -396,6 +426,17 @@ export function initGallery() {
         const subAlbumTags = Array.isArray(event.detail?.tags) ? event.detail.tags : [];
         currentSubAlbumId = albumId;
         activeSubAlbumTags = [...subAlbumTags];
+        renderTags();
+        const availableTags = new Set(
+            [...filterContent.querySelectorAll(".tag-btn:not([data-tag='all'])")]
+                .map(button => button.dataset.tag)
+        );
+        activeTags = activeTags.filter(tag => availableTags.has(tag));
+        filterContent.querySelectorAll('.tag-btn:not([data-tag="all"])').forEach(button => {
+            button.classList.toggle("active", activeTags.includes(button.dataset.tag));
+        });
+        const allButton = filterContent.querySelector('[data-tag="all"]');
+        allButton?.classList.toggle("active", activeTags.length === 0);
         applyFilter();
     });
 
@@ -408,17 +449,54 @@ export function initGallery() {
     openButtons.forEach(openButton => {
         openButton.onclick = e => {
             e.preventDefault();
+            galleryOpener = openButton;
             popup.classList.add("show");
+            popup.setAttribute("aria-hidden", "false");
             document.body.classList.add("lock");
+            setTimeout(() => {
+                if (popup.classList.contains("show")) closeBtn.focus();
+            }, 0);
             scheduleAlbumMediaLoad();
         };
     });
+
+    function trapFocus(scope, event) {
+        const focusable = [...scope.querySelectorAll(
+            "button:not(:disabled), input:not(:disabled), select:not(:disabled), textarea:not(:disabled), a[href], [tabindex]:not([tabindex='-1'])"
+        )].filter(element => {
+            const style = getComputedStyle(element);
+            return style.visibility !== "hidden" && style.display !== "none" && element.getClientRects().length > 0;
+        });
+        if (focusable.length === 0) {
+            event.preventDefault();
+            scope.focus();
+            return;
+        }
+
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (event.shiftKey && (document.activeElement === first || !scope.contains(document.activeElement))) {
+            event.preventDefault();
+            last.focus();
+        } else if (!event.shiftKey && (document.activeElement === last || !scope.contains(document.activeElement))) {
+            event.preventDefault();
+            first.focus();
+        }
+    }
 
     document.addEventListener("keydown", event => {
         if (event.key === "Escape") {
             if (viewer.classList.contains("show")) closeViewer();
             else if (popup.classList.contains("show")) closePopup();
             return;
+        }
+
+        if (event.key === "Tab") {
+            if (document.querySelector("#subAlbumMenu:not([hidden]), #subAlbumSourcePicker:not([hidden])")) return;
+            if (viewer.classList.contains("show")) trapFocus(viewer, event);
+            else if (popup.classList.contains("show")) trapFocus(popup, event);
+            else return;
+            if (viewer.classList.contains("show") || popup.classList.contains("show")) return;
         }
 
         if (!popup.classList.contains("show")) return;
@@ -432,8 +510,23 @@ export function initGallery() {
         if (event.key === "ArrowLeft") changeAlbumPage(-1);
     });
 
-    function closeViewer() { viewer.classList.remove("show"); stopVideos(); resetZoom(); }
-    function closePopup() { closeViewer(); popup.classList.remove("show"); document.body.classList.remove("lock"); }
+    function closeViewer() {
+        viewer.classList.remove("show");
+        viewer.setAttribute("aria-hidden", "true");
+        popup.setAttribute("aria-modal", "true");
+        stopVideos();
+        resetZoom();
+        if (viewerOpener?.isConnected) viewerOpener.focus();
+        viewerOpener = null;
+    }
+    function closePopup() {
+        closeViewer();
+        popup.classList.remove("show");
+        popup.setAttribute("aria-hidden", "true");
+        document.body.classList.remove("lock");
+        if (galleryOpener?.isConnected) galleryOpener.focus();
+        galleryOpener = null;
+    }
 
     closeBtn.onclick = closePopup;
     popup.addEventListener("click", (e) => { if (e.target === popup) closePopup(); });
@@ -450,14 +543,36 @@ export function initGallery() {
         const item = e.target.closest(".media-item");
         if (!item) return;
         currentIndex = Number(item.dataset.index);
+        viewerOpener = item;
         openViewer(currentIndex);
     });
 
-    function openViewer(i) { viewer.classList.add("show"); renderViewer(i); resetZoom(); }
+    container.addEventListener("keydown", event => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        const item = event.target.closest('.media-item[role="button"]');
+        if (!item) return;
+        event.preventDefault();
+        currentIndex = Number(item.dataset.index);
+        viewerOpener = item;
+        openViewer(currentIndex);
+    });
+
+    function openViewer(i) {
+        viewer.classList.add("show");
+        viewer.setAttribute("aria-hidden", "false");
+        popup.setAttribute("aria-modal", "false");
+        renderViewer(i);
+        resetZoom();
+        setTimeout(() => {
+            if (viewer.classList.contains("show")) document.querySelector(".viewer-close").focus();
+        }, 0);
+    }
 
     function renderViewer(i) {
         viewerContent.innerHTML = "";
         if (i < 0 || i >= filteredData.length) return;
+        document.querySelector(".prev").disabled = i <= 0;
+        document.querySelector(".next").disabled = i >= filteredData.length - 1;
         const m = filteredData[i];
         if (!m || !m.src) return;
 
@@ -491,21 +606,35 @@ export function initGallery() {
         const zoomSpeed = 0.1;
         if (e.deltaY < 0) scale += zoomSpeed; else scale -= zoomSpeed;
         scale = Math.max(1, Math.min(scale, MAX_ZOOM));
+        viewerContent.classList.toggle("is-zoomed", scale > 1);
         viewerContent.style.transform = `translate(${currentX}px, ${currentY}px) scale(${scale})`;
     }, { passive: false });
 
-    /*======== dragg ========*/
-    viewerContent.addEventListener("mousedown", e => {
-        if (scale <= 1) return;
-        isDragging = true; startX = e.clientX - currentX; startY = e.clientY - currentY;
-        viewerContent.style.cursor = "grabbing";
+    viewerContent.addEventListener("pointerdown", event => {
+        if (scale <= 1 || event.pointerType === "mouse" && event.button !== 0) return;
+        event.preventDefault();
+        activePointerId = event.pointerId;
+        isDragging = true;
+        startX = event.clientX - currentX;
+        startY = event.clientY - currentY;
+        viewerContent.classList.add("is-dragging");
+        viewerContent.setPointerCapture(event.pointerId);
     });
-    window.addEventListener("mousemove", e => {
-        if (!isDragging) return;
-        currentX = e.clientX - startX; currentY = e.clientY - startY;
+    viewerContent.addEventListener("pointermove", event => {
+        if (!isDragging || event.pointerId !== activePointerId) return;
+        currentX = event.clientX - startX;
+        currentY = event.clientY - startY;
         viewerContent.style.transform = `translate(${currentX}px, ${currentY}px) scale(${scale})`;
     });
-    window.addEventListener("mouseup", () => { isDragging = false; viewerContent.style.cursor = "grab"; });
+    function endPointerDrag(event) {
+        if (event.pointerId !== activePointerId) return;
+        activePointerId = null;
+        isDragging = false;
+        viewerContent.classList.remove("is-dragging");
+    }
+    viewerContent.addEventListener("pointerup", endPointerDrag);
+    viewerContent.addEventListener("pointercancel", endPointerDrag);
+    viewerContent.addEventListener("lostpointercapture", endPointerDrag);
 
     /*======== Double Click (PC) & Double Tap (Mobile) TOGGLE ZOOM ========*/
 
@@ -521,12 +650,14 @@ export function initGallery() {
             currentX = 0; 
             currentY = 0;
             media.style.transform = "translate(0px, 0px) scale(1)";
+            media.classList.remove("is-zoomed");
         } else {
             // Nếu đang ở gốc -> Phóng to lên 2.5 lần
             scale = 2.5; 
             currentX = 0; 
             currentY = 0;
             media.style.transform = `translate(0px, 0px) scale(${scale})`;
+            media.classList.add("is-zoomed");
         }
         
         // Bỏ transition sau khi animation xong để không bị vướng khi kéo
@@ -573,6 +704,11 @@ export function initGallery() {
             lastTapTime = currentTime; // Lưu thời gian của lần chạm đầu
         }
     });
+    viewerContent.addEventListener("touchcancel", () => {
+        viewerSwipeStartX = null;
+        viewerSwipeStartY = null;
+        lastTapTime = 0;
+    });
 
     /*=========close viewer========*/
     document.querySelector(".viewer-close").onclick = closeViewer;
@@ -595,6 +731,9 @@ export function initGallery() {
     /*========== reset zoom viewer =========*/
     function resetZoom() {
         scale = 1; currentX = 0; currentY = 0;
+        isDragging = false;
+        activePointerId = null;
+        viewerContent.classList.remove("is-zoomed", "is-dragging");
         viewerContent.style.transform = "translate(0px, 0px) scale(1)";
         viewerContent.style.transformOrigin = "center center";
         viewerContent.style.cursor = "zoom-in";
