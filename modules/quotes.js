@@ -49,5 +49,5 @@ export function initRandomQuotes() {
     };
 
     changeQuote();
-    setInterval(changeQuote, 30000);
+    setInterval(changeQuote, 15000);
 }
