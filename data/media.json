@@ -4904,5 +4904,12 @@
       "Nam",
       "12A2"
     ]
+  },
+  {
+    "src": "https://cdn.jsdelivr.net/gh/HuuHuy12A2/videos@main/videos assets/Video.mp4",
+    "type": "video",
+    "tags": [
+      "Video"
+    ]
   }
 ]
