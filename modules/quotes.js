@@ -42,8 +42,8 @@ export function initRandomQuotes() {
         "Trưởng thành là khi thôi trách thời gian, chỉ lặng im thương những điều đã cũ.", 
         "Tuổi trẻ là những lần vấp ngã, vẫn mỉm cười vì phía trước còn xa.", 
         "Thanh xuân chẳng đợi ai ở lại, chỉ để trong tim một khoảng trời xanh.", 
-        "Ngày ấy ta có nhau chẳng hẹn, hôm nay nhớ nhau chẳng biết gọi tên.", 
-        "Có những mùa hoa không trở lại, có những con người mãi chẳng phai.", 
+        "Ngày ấy có nhau lời chẳng hẹn, bây giờ tiếc nuối chẳng gọi nên.", 
+        "Có mùa hoa, bao giờ trở lại? có con người, mãi mãi chẳng phai.", 
         "Có những ngày tưởng dài vô tận, ngoảnh đầu nhìn lại đã hóa xa xăm."
     ];
     const changeQuote = () => {
