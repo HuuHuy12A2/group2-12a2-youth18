@@ -36,9 +36,16 @@ export function initRandomQuotes() {
         "Hóa ra điều khó nhất không phải là bài kiểm tra cuối cùng mà là nói lời tạm biệt.",
         "Lấy thanh xuân đầu tư vào HDPE thì ngon luôn!",
         "Ước gì mùa đông đến đây để đóng băng thời gian này lại cùng những kỉ niệm khó phai nhòa.",
-        "Thời gian trôi nhanh khiến thanh xuân tuột mất như mất người mãi mãi."
+        "Thời gian trôi nhanh khiến thanh xuân tuột mất như mất người mãi mãi.", 
+        "Ta giữ trong tim vài điều bé nhỏ, mà cả đời chẳng nỡ gọi thành tên.", 
+        "Đời người có mấy lần mười tám, để dại khờ mà vẫn thấy bình yên?",
+        "Trưởng thành là khi thôi trách thời gian, chỉ lặng im thương những điều đã cũ.", 
+        "Tuổi trẻ là những lần vấp ngã, vẫn mỉm cười vì phía trước còn xa.", 
+        "Thanh xuân chẳng đợi ai ở lại, chỉ để trong tim một khoảng trời xanh.", 
+        "Ngày ấy ta có nhau chẳng hẹn, hôm nay nhớ nhau chẳng biết gọi tên.", 
+        "Có những mùa hoa không trở lại, có những con người mãi chẳng phai.", 
+        "Có những ngày tưởng dài vô tận, ngoảnh đầu nhìn lại đã hóa xa xăm."
     ];
-
     const changeQuote = () => {
         quoteText.classList.add("fade");
         setTimeout(() => {
